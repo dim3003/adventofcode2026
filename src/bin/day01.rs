@@ -28,7 +28,24 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    0
+    let mut result: u64 = 1;
+    let numbers: Vec<u64> = input
+        .lines()
+        .map(|l| l.trim().parse().unwrap())
+        .collect();
+
+    let mut counts: HashMap<u64, u32> = HashMap::new();
+    for n in &numbers{
+        *counts.entry(*n).or_insert(0) += 1;
+    }
+
+    let mut pairs: Vec<(&u64, &u32)> = counts.iter().collect();
+    pairs.sort_by_key(|&(_, v)| *v);
+    
+    for (num, _count) in pairs.iter().take(3) {
+        result *= **num;
+    }
+    result
 }
 
 #[cfg(test)]
