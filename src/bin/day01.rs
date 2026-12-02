@@ -47,20 +47,3 @@ fn part2(input: &str) -> u64 {
     }
     result
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const EXAMPLE: &str = "";
-
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 0);
-    }
-
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
-    }
-}
