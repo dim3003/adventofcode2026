@@ -18,7 +18,31 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    0
+    let roygbv = "roygbv";
+    let mut counts = [0usize; 6];
+
+    for c in input.trim().chars() {
+        counts[roygbv.find(c).unwrap()] += 1;
+    }
+
+    let mut total = input.trim().chars().count();
+    let mut cur = 0; 
+    let mut result: u64 = 0;
+
+    while total > 0 {
+        for d in (1..=6).rev() {
+            let i = (cur + d) % 6; 
+            if counts[i] > 0 {
+                counts[i] -= 1;
+                total -= 1;
+                result += d as u64;
+                cur = i;
+                break;
+            }
+        }
+    }
+
+    result
 }
 
 #[cfg(test)]
