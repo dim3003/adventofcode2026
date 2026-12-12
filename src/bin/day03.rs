@@ -38,7 +38,42 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    0
+    let grid: Vec<&[u8]> = input.lines().map(|line| line.trim().as_bytes()).collect();
+
+    // false for anything outside the grid, including negative coordinates
+    let filled = |x: isize, y: isize| -> bool {
+        usize::try_from(x)
+            .ok()
+            .zip(usize::try_from(y).ok())
+            .and_then(|(x, y)| grid.get(y)?.get(x))
+            == Some(&b'#')
+    };
+
+    let height = grid.len() as isize;
+    let width = grid.first().map_or(0, |row| row.len()) as isize;
+
+    let mut total = 0;
+
+    for y in 0..height {
+        for x in 0..width {
+            if !filled(x, y) {
+                continue;
+            }
+
+            for dx in 1..width {
+                for dy in 0..height {
+                    if filled(x + dx, y + dy)
+                        && filled(x + dx - dy, y + dy + dx)
+                        && filled(x - dy, y + dx)
+                    {
+                        total += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    total
 }
 
 #[cfg(test)]
@@ -135,5 +170,90 @@ mod tests {
             "#####",
             "#####",
         ], 30);
+    }
+
+    fn check2(rows: &[&str], expected: u64) {
+        let input = rows.join("\n");
+        assert_eq!(part2(&input), expected, "failed for map:\n{input}");
+    }
+
+    #[test]
+    fn rotated_one_square() {
+        check2(&[
+            "#...#",
+            ".....",
+            ".....",
+            ".....",
+            "#...#",
+        ], 1);
+        check2(&[
+            ".#...",
+            "....#",
+            ".....",
+            "#....",
+            "...#.",
+        ], 1);
+        check2(&[
+            "..#..",
+            ".....",
+            "#...#",
+            ".....",
+            "..#..",
+        ], 1);
+        check2(&[
+            "....#..",
+            ".......",
+            "#......",
+            ".......",
+            "......#",
+            ".......",
+            "..#....",
+        ], 1);
+    }
+
+    #[test]
+    fn rotated_six_squares() {
+        check2(&[
+            "#..#..#",
+            ".......",
+            ".......",
+            "#..#..#",
+            ".......",
+            ".......",
+            "#..#..#",
+        ], 6);
+        check2(&[
+            "..#....",
+            "....#..",
+            ".#....#",
+            "...#...",
+            "#....#.",
+            "..#....",
+            "....#..",
+        ], 6);
+    }
+
+    #[test]
+    fn rotated_five_squares() {
+        check2(&[
+            "#.###",
+            ".##.#",
+            "##.##",
+            ".#.#.",
+            ".##.#",
+        ], 5);
+    }
+
+    #[test]
+    fn rotated_196_squares() {
+        check2(&[
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+        ], 196);
     }
 }
